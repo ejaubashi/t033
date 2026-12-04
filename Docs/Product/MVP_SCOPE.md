@@ -12,6 +12,7 @@ The implemented scope is Phase 0 and the smallest text-and-URL Phase 1 flow. It 
 - Spaces persist objective names and capture membership. Their captures expose the associated intentions and proposed actions.
 - Connect reports actual Calendar authorization, explains capture capabilities, offers retention settings and deletion, and displays redacted activity history.
 - Calendar action execution checks persisted approval revisions, requests write-only authorization, validates event details and saves a receipt. Repeated completed execution returns that receipt. Uncertain execution is locked for manual reconciliation.
+- Reviewed capture context now follows through to event proposals, restaurant-search suggestions and reply drafts. User-reviewed event fields are preserved until explicitly replaced. Spaces expose their plans, action states and associated source material.
 
 ## Acceptance evidence
 

@@ -46,7 +46,10 @@ jobs:
             if curl --fail --silent --show-error --max-time 15 "$PREVIEW_URL" -o "$RUNNER_TEMP/preview.html" &&
                grep -Fq 'id="app-screen"' "$RUNNER_TEMP/preview.html" &&
                curl --fail --silent --show-error --max-time 15 "${PREVIEW_URL%/}/styles.css" -o "$RUNNER_TEMP/preview.css" &&
-               curl --fail --silent --show-error --max-time 15 "${PREVIEW_URL%/}/app.js" -o "$RUNNER_TEMP/preview.js"; then
+               curl --fail --silent --show-error --max-time 15 "${PREVIEW_URL%/}/app.js" -o "$RUNNER_TEMP/preview.js" &&
+               cmp --silent Preview/index.html "$RUNNER_TEMP/preview.html" &&
+               cmp --silent Preview/styles.css "$RUNNER_TEMP/preview.css" &&
+               cmp --silent Preview/app.js "$RUNNER_TEMP/preview.js"; then
               echo "Published preview and assets verified."
               exit 0
             fi

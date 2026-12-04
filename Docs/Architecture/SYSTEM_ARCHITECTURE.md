@@ -32,6 +32,8 @@ Capture validates size and content kind, then atomically writes the original ite
 
 Review edits the interpretation while keeping the original payload and evidence. Event drafts use their own saved revision. The user must save valid details and activate the explicit approval control. The coordinator atomically claims that revision before any integration call.
 
+Review also refreshes eligible source-derived proposals within the same transaction. PlanContext supplies event defaults and generated place-based suggestions. Reviewed calendar fields remain user-owned, with an explicit replacement control in the event review interface. Changed context invalidates pending approval. Changed date expressions require exact dates to be chosen again. Spaces present plans and source material from explicit membership, including captures shared across multiple spaces.
+
 ## Failure semantics
 
 Known pre-write failures, such as denied permission, can be retried after another explicit approval. Completed actions return their existing receipt. A write that cannot be confirmed, or an execution interrupted by process termination, becomes indeterminate and blocks replay. The first release requires manual Calendar reconciliation for that case.

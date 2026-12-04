@@ -4,6 +4,8 @@
 
 Phase 0 and the text-and-URL Phase 1 implementation are present. Portable domain, inference, persistence and execution-coordination tests run in Cloud. Native compilation and on-device acceptance remain pending.
 
+The reviewed-plan milestone adds transactional propagation of corrected capture context, user-owned event fields, refreshed place-based suggestions and plan-oriented Space overviews. Each implementation milestone is developed in Swift and mirrored in the hosted browser preview for review. A GitHub macOS workflow now runs core tests and the unsigned simulator build remotely.
+
 ## Next milestone
 
 Close native acceptance on macOS and a signed iPhone installation. Confirm current SDK declarations, compile both targets, configure the App Group, exercise external sharing, event creation, permission denial, app restart and interruption recovery. Complete VoiceOver, accessibility-size, light/dark and iPad layout review. Record launch/capture baselines on supported devices and fix observed issues before widening scope.

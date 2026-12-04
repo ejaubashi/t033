@@ -23,6 +23,8 @@ CapturedItem, ProcessedContent, ExtractedEntity, UserIntent, ActionProposal and 
 
 Integration and PermissionGrant are capability/observation contracts. The EventKit adapter reads live OS authorization. Those records do not grant permission to execute. EntityRelationship and its table establish the schema direction. Automated relationship discovery is deferred.
 
+PlanContext is a computed projection of the current event-relevant capture fields. ActionProposal also carries an optional lastReviewedRevision. Its absence is supported for older payloads. Review updates the marker, and source changes advance the action revision independently. The marker preserves user-owned event fields across repeated source corrections. Original content and completed receipts remain separate immutable evidence.
+
 ## Relational archive
 
 SQLite PRAGMA user_version owns the storage schema. The initial migration creates captures, processed results, entities, relationships, actions, executions, jobs, workspaces, workspace_items and audit. Primary and foreign keys enforce identities and ownership. JSON payloads retain the typed Codable representations. Relational columns support capture ordering, entity kinds, action ownership and workspace joins.

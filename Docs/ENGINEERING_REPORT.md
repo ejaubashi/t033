@@ -1,5 +1,11 @@
 # Initial engineering report
 
+## Reviewed-plan milestone
+
+The Swift implementation now carries corrected capture context through pending event proposals and generated place-based actions. Reviewed event fields remain user-owned, with an explicit replacement control. Context changes invalidate pending approval, relative date changes require new dates, and protected executions retain their snapshots. Spaces show plans, action states and associated source material, including multi-space membership.
+
+The new PlanContext domain projection and optional lastReviewedRevision are exercised by 38 passing Swift tests on Linux. Tests cover legacy payloads, repeated corrections, partial-write rollback, custom fields and links, stale approval, completed/indeterminate protection and multi-space membership. The native source/project checks and browser regression checks pass. The GitHub macOS workflow is configured for remote SDK compilation, with its result recorded in the validation document. The hosted preview mirrors this milestone with sample data and simulated integrations. [Milestone validation](VALIDATION.md) · [Decision](Decisions/0004-reviewed-plan-context.md)
+
 LAYER now has a native iOS project and a functional portable foundation for the first capture-to-calendar flow. The implementation is present in the checkout. The full iOS milestone remains pending macOS compilation and signed-device verification.
 
 ## Implemented increment

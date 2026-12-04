@@ -16,7 +16,7 @@ const initialItems = [
     intention: "Plan a dinner",
     confirmed: false,
     calendarState: "proposed",
-    spaceId: "milan-weekend",
+    spaceIds: ["milan-weekend"],
   },
   {
     id: "weekend",
@@ -30,7 +30,7 @@ const initialItems = [
     when: "",
     intention: "Explore a destination",
     confirmed: false,
-    spaceId: "milan-weekend",
+    spaceIds: ["milan-weekend"],
   },
   {
     id: "ideas",
@@ -45,7 +45,7 @@ const initialItems = [
     when: "",
     intention: "Review saved ideas",
     confirmed: false,
-    spaceId: "personal",
+    spaceIds: ["personal"],
   },
 ];
 
@@ -69,6 +69,7 @@ const state = {
   page: "today",
   itemId: null,
   spaceId: null,
+  returnPage: "today",
   search: "",
   permission: "ask",
 };
@@ -108,6 +109,69 @@ function captureRow(item) {
     <span class="row-icon" aria-hidden="true">${item.kind === "url" ? '<span class="external-arrow"></span>' : "≡"}</span>
     <span class="row-content"><span class="row-title">${escapeHTML(item.summary)}</span>
     <span class="row-caption">${escapeHTML(item.source)} · ${escapeHTML(item.age)}</span></span>${chevron()}</button>`;
+}
+
+function capturedContext(item) {
+  return {
+    title: item.summary.slice(0, 300),
+    location: item.place || "",
+    groupSize: item.groupSize || "",
+    expression: item.when || "",
+  };
+}
+
+function contextNotes(item) {
+  return item.groupSize ? `For ${item.groupSize} people.` : "";
+}
+
+function contextFacts(item) {
+  return [
+    item.place,
+    item.groupSize ? `${item.groupSize} people` : "",
+    item.when,
+  ]
+    .filter(Boolean)
+    .map(escapeHTML)
+    .join(" · ");
+}
+
+function applyCaptureReview(item, changes) {
+  const previous = capturedContext(item);
+  Object.assign(item, changes);
+  const current = capturedContext(item);
+  if (
+    JSON.stringify(previous) === JSON.stringify(current) ||
+    item.calendarState !== "proposed"
+  )
+    return;
+  item.revision = (item.revision || 0) + 1;
+  item.reviewedRevision = null;
+  item.contextChanged = true;
+  if (item.draft && previous.expression !== current.expression) {
+    item.draft.start = "";
+    item.draft.end = "";
+  }
+}
+
+function spacePlan(item) {
+  const status =
+    item.calendarState === "completed"
+      ? "Completed · demo"
+      : item.draft && item.reviewedRevision === item.revision
+        ? "Awaiting your approval"
+        : "Review needed";
+  const event =
+    item.calendarState === "completed" && item.draft
+      ? `<div class="event-history"><span class="surface-label">Reviewed event</span>
+      <span>${escapeHTML(item.draft.title)}</span><span>${escapeHTML(item.draft.location)}</span>
+      <span>${escapeHTML(item.draft.start.replace("T", " · "))} · ${escapeHTML(item.draft.zone)}</span></div>`
+      : "";
+  return `<button type="button" class="space-plan" data-action="open-item" data-id="${escapeHTML(item.id)}">
+    <span class="space-plan-title">${escapeHTML(item.summary)}</span>
+    <span class="plan-facts">${contextFacts(item)}</span>
+    <span class="source-confirmation">${item.confirmed ? "Intention confirmed by you" : "Inferred intention"}</span>
+    <span class="review-state">${status}</span>${event}
+    <span class="row-caption">${escapeHTML(item.source)}</span></button>`;
 }
 
 function renderToday() {
@@ -176,8 +240,29 @@ function renderDetail() {
         ? `<button type="button" class="action-row" data-action="calendar"><span class="glyph calendar-glyph" aria-hidden="true"></span>Review calendar event${chevron()}</button>`
         : "";
   const backLabel =
-    { today: "Today", inbox: "Inbox", spaces: "Spaces" }[state.tab] || "Inbox";
-  return `<button type="button" class="back-button" data-action="back">${backLabel}</button>
+    state.returnPage === "space"
+      ? state.spaces.find((space) => space.id === state.spaceId)?.name ||
+        "Space"
+      : { today: "Today", inbox: "Inbox", spaces: "Spaces" }[
+          state.returnPage
+        ] || "Inbox";
+  const spaces = state.spaces.filter((space) =>
+    item.spaceIds?.includes(space.id),
+  );
+  const membership = spaces.length
+    ? `<h2 class="section-title">Spaces</h2><div class="surface action-group">${spaces
+        .map(
+          (space) =>
+            `<button class="action-row" data-action="open-space" data-id="${escapeHTML(space.id)}" type="button">${escapeHTML(space.name)}${chevron()}</button>`,
+        )
+        .join("")}</div>`
+    : "";
+  const mealActions =
+    item.intention === "Plan a dinner" && item.place
+      ? `<button class="action-row" type="button" data-action="restaurants"><span class="glyph pin-glyph" aria-hidden="true"></span>Find restaurants${chevron()}</button>
+      <button class="action-row" type="button" data-action="reply"><span class="glyph" aria-hidden="true">≋</span>Draft a reply${chevron()}</button>`
+      : "";
+  return `<button type="button" class="back-button" data-action="back" data-page="${escapeHTML(state.returnPage)}">${escapeHTML(backLabel)}</button>
     <h1 class="detail-title" tabindex="-1">Capture</h1><p class="source-line">${escapeHTML(item.source)} · Source app unknown</p>
     <div class="surface detail-surface"><p class="surface-label">Original</p><p class="original-content">${escapeHTML(item.original)}</p></div>
     <div class="surface detail-surface"><p class="surface-label">Understanding</p>${facts || '<p class="original-content">Your saved information is ready for review.</p>'}
@@ -185,20 +270,27 @@ function renderDetail() {
     <p class="intent-line">${escapeHTML(item.intention)} · ${item.confirmed ? "Confirmed by you" : "Inferred"}</p>
     <button class="edit-button" type="button" data-action="edit">Edit interpretation</button></div>
     <h2 class="section-title">Suggested actions</h2><div class="surface action-group">${calendarAction}
-    ${item.place ? `<button class="action-row" type="button" data-action="restaurants"><span class="glyph pin-glyph" aria-hidden="true"></span>Find restaurants${chevron()}</button>` : ""}
-    <button class="action-row" type="button" data-action="reply"><span class="glyph" aria-hidden="true">≋</span>Draft a reply${chevron()}</button>
+    ${mealActions}
+    ${item.kind === "url" ? `<button class="action-row" type="button" data-action="original-link"><span class="glyph" aria-hidden="true"><span class="external-arrow"></span></span>Open original link${chevron()}</button>` : ""}
     <button class="action-row" type="button" data-action="assign"><span class="glyph" aria-hidden="true">▦</span>Save to a space${chevron()}</button></div>
+    ${membership}
     <p class="screen-footer">Original content stays intact when you edit the interpretation.</p>`;
 }
 
 function renderSpaces() {
   return `${pageHeader("Spaces", false)}<p class="screen-subtitle">Make room for a plan.</p>${state.spaces
     .map((space) => {
-      const count = state.items.filter(
-        (item) => item.spaceId === space.id,
+      const count = state.items.filter((item) =>
+        item.spaceIds?.includes(space.id),
+      ).length;
+      const pending = state.items.filter(
+        (item) =>
+          item.spaceIds?.includes(space.id) &&
+          item.calendarState === "proposed",
       ).length;
       return `<button type="button" class="space-card" data-action="open-space" data-id="${escapeHTML(space.id)}"><span class="space-symbol" aria-hidden="true">▦</span>
-      <h2>${escapeHTML(space.name)}</h2><p>${escapeHTML(space.description)}</p><span class="row-caption">${count} ${count === 1 ? "capture" : "captures"}</span></button>`;
+      <h2>${escapeHTML(space.name)}</h2><p>${escapeHTML(space.description)}</p><span class="row-caption">${count} ${count === 1 ? "capture" : "captures"}</span>
+      ${pending ? `<span class="space-pending">${pending} ${pending === 1 ? "plan" : "plans"} to review</span>` : ""}</button>`;
     })
     .join(
       "",
@@ -207,9 +299,16 @@ function renderSpaces() {
 
 function renderSpaceDetail() {
   const space = state.spaces.find((value) => value.id === state.spaceId);
-  const items = state.items.filter((item) => item.spaceId === state.spaceId);
-  return `<button class="back-button" data-action="back" type="button">Spaces</button>${pageHeader(space?.name || "Space", false)}
-    <p class="screen-subtitle">Related captures and intentions.</p>${items.length ? items.map(captureRow).join("") : '<div class="empty-state"><strong>No captures here yet</strong>Open a capture and choose Save to a space.</div>'}`;
+  const items = state.items.filter((item) =>
+    item.spaceIds?.includes(state.spaceId),
+  );
+  const plans = items.filter((item) => item.calendarState);
+  const material = items.filter((item) => !item.calendarState);
+  return `<button class="back-button" data-action="back" data-page="spaces" type="button">Spaces</button>${pageHeader(space?.name || "Space", false)}
+    <p class="screen-subtitle">Related captures and intentions.</p>
+    ${plans.length ? `<h2 class="section-title">Plans</h2>${plans.map(spacePlan).join("")}` : ""}
+    ${material.length ? `<h2 class="section-title">${plans.length ? "Other source material" : "Captures"}</h2>${material.map(captureRow).join("")}` : ""}
+    ${!items.length ? '<div class="empty-state"><strong>No captures here yet</strong>Open a capture and choose Save to a space.</div>' : ""}`;
 }
 
 function renderConnect() {
@@ -250,6 +349,7 @@ function render(focus = false) {
 }
 
 function openItem(id) {
+  state.returnPage = state.page === "space" ? "space" : state.tab;
   state.itemId = id;
   state.page = "detail";
   render(true);
@@ -344,33 +444,48 @@ function openEdit() {
 
 function openCalendar() {
   const item = itemById();
+  if (item.calendarState !== "proposed") return;
   const draft = item.draft || {
     title: item.summary,
     location: item.place,
-    start: "2026-12-05T19:30",
-    end: "2026-12-05T21:30",
+    notes: contextNotes(item),
+    start: "",
+    end: "",
     zone: "Europe/Rome",
   };
+  const reviewed = item.draft && item.reviewedRevision === item.revision;
   showModal(
     "Review calendar event",
-    `<form id="calendar-form">
+    `<form id="calendar-form" data-revision="${item.revision || 0}" data-approved-revision="${reviewed ? item.revision : ""}">
+    <div class="source-context"><p class="surface-label">Captured context</p><p class="context-title">${escapeHTML(item.summary)}</p>
+    <p class="plan-facts">${contextFacts(item)}</p>
+    <button type="button" class="edit-button" data-action="use-context">Use captured details</button>
+    <p class="privacy-note">Your edited event fields are kept until you choose to replace them.</p></div>
+    ${item.contextChanged ? '<p class="clarification">The captured context changed. Review the event details again.</p>' : ""}
     <label class="field">Title<input name="title" value="${escapeHTML(draft.title)}" maxlength="300" required></label>
     <label class="field">Location<input name="location" value="${escapeHTML(draft.location)}" maxlength="500"></label>
+    <label class="field">Notes to include in Calendar<textarea class="short" name="notes" maxlength="8192">${escapeHTML(draft.notes || "")}</textarea></label>
     <h3 class="modal-section-title">Date and time</h3>
     <label class="field">Starts<input name="start" type="datetime-local" value="${escapeHTML(draft.start)}" required></label>
     <label class="field">Ends<input name="end" type="datetime-local" value="${escapeHTML(draft.end)}" required></label>
     <label class="field">Time zone<select name="zone">${["Europe/Rome", "Europe/London", "America/New_York", "UTC"].map((zone) => `<option ${draft.zone === zone ? "selected" : ""}>${zone}</option>`).join("")}</select></label>
-    <p class="privacy-note">These are editable example times. Choose the exact date, time and time zone for your plan.</p>
-    <label class="checkbox-field"><input name="reviewed" type="checkbox" required><span>I confirm the date, time and time zone.</span></label>
+    <button type="button" class="edit-button" data-action="example-dates">Use example dates · 5 December 2026</button>
+    <p class="privacy-note">Choose the exact date, time and time zone. Relative expressions stay unresolved until you choose dates.</p>
+    <label class="checkbox-field"><input name="reviewed" type="checkbox" required ${reviewed ? "checked" : ""}><span>I confirm the date, time and time zone.</span></label>
     <p class="form-error" role="alert"></p><p id="review-status" class="form-status" role="status"></p>
     <button type="button" class="secondary-button" data-action="save-calendar">Save reviewed details</button>
-    <button type="button" id="approve-calendar" class="primary-button" data-action="approve-calendar" disabled>Approve &amp; add to Calendar</button>
+    <button type="button" id="approve-calendar" class="primary-button" data-action="approve-calendar" ${reviewed ? "" : "disabled"}>Approve &amp; add to Calendar</button>
     <p class="privacy-note">Calendar actions are simulated in this preview. On iPhone, only reviewed event details are sent after approval.</p></form>`,
   );
 }
 
 function calendarData() {
   const form = document.querySelector("#calendar-form");
+  if (Number(form.dataset.revision) !== (itemById().revision || 0)) {
+    form.querySelector(".form-error").textContent =
+      "The capture changed. Close and reopen the event to review its current context.";
+    return null;
+  }
   if (!form.reportValidity()) return null;
   const data = Object.fromEntries(new FormData(form));
   const start = Date.parse(`${data.start}Z`);
@@ -390,15 +505,26 @@ function calendarData() {
   return {
     title: data.title,
     location: data.location,
+    notes: data.notes,
     start: data.start,
     end: data.end,
     zone: data.zone,
   };
 }
 
-function completeCalendarPreview() {
-  const item = itemById();
+function completeCalendarPreview(itemId, revision) {
+  const item = itemById(itemId);
+  if (
+    !item ||
+    item.calendarState !== "proposed" ||
+    (item.revision || 0) !== revision
+  ) {
+    closeModal();
+    toast("The event changed. Review it again before approving.");
+    return;
+  }
   item.calendarState = "completed";
+  item.contextChanged = false;
   render();
   showModal(
     "Event preview complete",
@@ -406,6 +532,7 @@ function completeCalendarPreview() {
     <h3 class="receipt-title">${escapeHTML(item.draft.title)}</h3>
     <div class="fact-row"><span class="fact-label">Starts</span><span class="fact-value">${escapeHTML(item.draft.start.replace("T", " · "))}</span></div>
     <div class="fact-row"><span class="fact-label">Time zone</span><span class="fact-value">${escapeHTML(item.draft.zone)}</span></div>
+    ${item.draft.notes ? `<p class="privacy-note">${escapeHTML(item.draft.notes)}</p>` : ""}
     <p class="privacy-note">This event is marked complete in the demo. Calendar permission and execution are simulated here.</p>
     <button class="primary-button" data-action="close-modal" type="button">Done</button>`,
   );
@@ -413,17 +540,24 @@ function completeCalendarPreview() {
 
 function approveCalendarPreview() {
   const data = calendarData();
-  if (!data || JSON.stringify(data) !== JSON.stringify(itemById().draft))
+  const item = itemById();
+  const form = document.querySelector("#calendar-form");
+  if (
+    !data ||
+    JSON.stringify(data) !== JSON.stringify(item.draft) ||
+    Number(form.dataset.approvedRevision) !== (item.revision || 0) ||
+    item.calendarState !== "proposed"
+  )
     return;
   if (state.permission === "granted") {
-    completeCalendarPreview();
+    completeCalendarPreview(item.id, item.revision || 0);
     return;
   }
   showModal(
     "Preview Calendar permission",
     `<p>On iPhone, LAYER asks permission to add events you explicitly approve. Try the permission flow here.</p>
     <p class="privacy-note">This is a simulated permission dialog for the interface preview.</p>
-    <button class="primary-button" data-action="grant-calendar" type="button">Allow in preview</button>
+    <button class="primary-button" data-action="grant-calendar" data-id="${escapeHTML(item.id)}" data-revision="${item.revision || 0}" type="button">Allow in preview</button>
     <button class="secondary-button" data-action="deny-calendar" type="button">Deny in preview</button>`,
   );
 }
@@ -463,6 +597,7 @@ document.addEventListener("click", async (event) => {
   switch (button.dataset.action) {
     case "example":
       state.tab = "today";
+      state.page = "today";
       openItem("milan");
       break;
     case "capture":
@@ -472,7 +607,7 @@ document.addEventListener("click", async (event) => {
       openItem(button.dataset.id);
       break;
     case "back":
-      state.page = state.tab;
+      state.page = button.dataset.page || state.tab;
       render(true);
       break;
     case "edit":
@@ -487,7 +622,13 @@ document.addEventListener("click", async (event) => {
     case "save-calendar": {
       const data = calendarData();
       if (!data) break;
-      itemById().draft = data;
+      const item = itemById();
+      item.draft = data;
+      item.revision = (item.revision || 0) + 1;
+      item.reviewedRevision = item.revision;
+      const form = document.querySelector("#calendar-form");
+      form.dataset.revision = String(item.revision);
+      form.dataset.approvedRevision = String(item.revision);
       document.querySelector("#approve-calendar").disabled = false;
       document.querySelector("#review-status").textContent =
         "Details saved. Ready for your approval.";
@@ -498,7 +639,10 @@ document.addEventListener("click", async (event) => {
       break;
     case "grant-calendar":
       state.permission = "granted";
-      completeCalendarPreview();
+      completeCalendarPreview(
+        button.dataset.id,
+        Number(button.dataset.revision),
+      );
       break;
     case "deny-calendar":
       state.permission = "denied";
@@ -507,8 +651,11 @@ document.addEventListener("click", async (event) => {
       break;
     case "restaurants":
       toast(
-        "On iPhone, this action opens a restaurant search for your chosen place.",
+        `On iPhone, this opens a restaurant search in ${itemById().place}.`,
       );
+      break;
+    case "original-link":
+      toast("On iPhone, this opens the web link you reviewed.");
       break;
     case "reply":
       openReply();
@@ -517,7 +664,9 @@ document.addEventListener("click", async (event) => {
       openAssign();
       break;
     case "assign-space": {
-      itemById().spaceId = button.dataset.id;
+      itemById().spaceIds = [
+        ...new Set([...(itemById().spaceIds || []), button.dataset.id]),
+      ];
       const space = state.spaces.find(
         (value) => value.id === button.dataset.id,
       );
@@ -526,10 +675,33 @@ document.addEventListener("click", async (event) => {
       break;
     }
     case "open-space":
+      state.tab = "spaces";
       state.spaceId = button.dataset.id;
       state.page = "space";
       render(true);
       break;
+    case "use-context": {
+      const form = document.querySelector("#calendar-form");
+      const item = itemById();
+      form.elements.title.value = item.summary.slice(0, 300);
+      form.elements.location.value = item.place || "";
+      form.elements.notes.value = contextNotes(item);
+      form.elements.reviewed.checked = false;
+      document.querySelector("#approve-calendar").disabled = true;
+      document.querySelector("#review-status").textContent =
+        "Captured details copied. Review and save the event again.";
+      break;
+    }
+    case "example-dates": {
+      const form = document.querySelector("#calendar-form");
+      form.elements.start.value = "2026-12-05T19:30";
+      form.elements.end.value = "2026-12-05T21:30";
+      form.elements.reviewed.checked = false;
+      document.querySelector("#approve-calendar").disabled = true;
+      document.querySelector("#review-status").textContent =
+        "Example dates selected. Confirm the date, time and time zone.";
+      break;
+    }
     case "new-space":
       showModal(
         "New space",
@@ -601,12 +773,13 @@ document.addEventListener("submit", async (event) => {
     };
     state.items.unshift(item);
     state.tab = "inbox";
+    state.page = "inbox";
     closeModal();
     openItem(item.id);
     toast("Capture saved in this preview.");
   } else if (form.id === "edit-form") {
     if (!data.summary.trim()) return;
-    Object.assign(itemById(), {
+    applyCaptureReview(itemById(), {
       summary: data.summary.trim(),
       place: data.place,
       groupSize: data.groupSize,

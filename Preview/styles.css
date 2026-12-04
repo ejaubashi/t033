@@ -678,6 +678,73 @@ a {
   color: var(--accent);
   font-size: 24px;
 }
+.space-pending {
+  display: block;
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 9px;
+}
+.space-plan {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  padding: 18px 16px;
+  margin-bottom: 12px;
+}
+.space-plan-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+}
+.plan-facts {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.source-confirmation {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.space-plan .review-state {
+  width: fit-content;
+}
+.event-history {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.event-history .surface-label {
+  margin-bottom: 1px;
+}
+.source-context {
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+.context-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.source-context .privacy-note {
+  margin-bottom: 0;
+}
 .integration-header {
   display: flex;
   align-items: center;

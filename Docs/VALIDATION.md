@@ -1,5 +1,13 @@
 # Validation record
 
+## Reviewed-plan milestone
+
+The Swift package passes 38 tests on Linux. The added coverage exercises captured-context projection, repeated corrections before event review, preservation of edited event fields, stale-approval rejection, date clarification, compatible decoding of earlier actions, immutable completed receipts, protected indeterminate execution, updates during execution, transactional rollback, custom-link/message preservation and multi-space membership.
+
+The native project structure check and iOS-target source syntax parsing pass. The Validate native iOS workflow runs core tests and the simulator build on GitHub's supported macOS 15 image. Native compilation is pending runner availability at the time of this update. Device permission, signing and Share Sheet behavior remain subject to their corresponding acceptance checks.
+
+The browser regression checks pass for corrected context in new drafts, preservation of custom event fields, explicit replacement, clearing dates after source-date changes, completed-event history, back-navigation through a Space and stale-form rejection. The existing navigation, capture, input escaping, permission simulation, appearance and responsive-layout checks also pass.
+
 ## Browser design preview
 
 The standalone Preview directory provides an interactive interface concept using HTML, CSS and JavaScript. GitHub Pages publishes this directory through the Publish interface preview workflow. The site uses sample data, simulated Calendar actions and in-memory state within the browser tab.
