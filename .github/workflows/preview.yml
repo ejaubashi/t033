@@ -1,0 +1,56 @@
+name: Publish interface preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Preview/**
+      - .github/workflows/preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload preview
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: Preview
+      - name: Publish preview
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify published preview
+        env:
+          PREVIEW_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 15 "$PREVIEW_URL" -o "$RUNNER_TEMP/preview.html" &&
+               grep -Fq 'id="app-screen"' "$RUNNER_TEMP/preview.html" &&
+               curl --fail --silent --show-error --max-time 15 "${PREVIEW_URL%/}/styles.css" -o "$RUNNER_TEMP/preview.css" &&
+               curl --fail --silent --show-error --max-time 15 "${PREVIEW_URL%/}/app.js" -o "$RUNNER_TEMP/preview.js"; then
+              echo "Published preview and assets verified."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The published preview did not pass its HTTP check."
+          exit 1

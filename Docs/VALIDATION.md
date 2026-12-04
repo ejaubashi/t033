@@ -1,5 +1,13 @@
 # Validation record
 
+## Browser design preview
+
+The standalone Preview directory provides an interactive interface concept using HTML, CSS and JavaScript. GitHub Pages publishes this directory through the Publish interface preview workflow. The site uses sample data, simulated Calendar actions and in-memory state within the browser tab.
+
+Headless Chromium checks passed for all four destinations, Inbox search, text and URL capture, escaping of untrusted input, preservation of original content during review, workspace creation/assignment, approval invalidation after edits, simulated permission denial and success, completed-action replay prevention, light/dark appearance and sample-data reset. Viewports at 320, 390, 768 and 1440 pixels passed horizontal-overflow checks. The browser reported zero JavaScript runtime errors and zero external data requests.
+
+The deployment workflow also checks the published HTML, stylesheet and script over HTTPS. This preview demonstrates the interface and simulated interactions. Native-runtime validation remains covered by the checklist below.
+
 Recorded on 4 December 2026 for the initial working tree. The repository began with an unborn branch and an empty remote. Validation covers the files in this checkout.
 
 ## Verified Cloud environment

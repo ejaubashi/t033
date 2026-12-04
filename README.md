@@ -2,6 +2,12 @@
 
 The intelligence between your apps.
 
+## View the interface
+
+[Open the interactive browser preview](https://ejaubashi.github.io/t033/)
+
+Explore Today, Inbox, Spaces and Connect, capture sample text, edit an interpretation and try the calendar approval flow directly in your browser. The preview uses sample data and simulated Calendar actions. Anything you type stays in memory within the current browser tab. It uses standard HTML, CSS and JavaScript with system fonts.
+
 LAYER is a native iOS personal intelligence platform. This first increment captures text and web links, preserves their provenance, offers a bounded offline interpretation, and lets the user review and approve a calendar event. The archive is local to the device.
 
 ## Run on iOS

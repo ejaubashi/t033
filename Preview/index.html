@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore LAYER, a personal intelligence app. An interactive iPhone interface preview with sample captures, spaces and reviewed actions."
+    />
+    <meta name="theme-color" content="#101114" />
+    <title>LAYER · Interactive preview</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <a class="wordmark" href="./" aria-label="LAYER preview home">LAYER</a>
+      <div class="page-tools">
+        <span class="preview-label">Interactive preview</span>
+        <button id="theme-toggle" class="appearance-button" type="button">
+          Light appearance
+        </button>
+      </div>
+    </header>
+    <main class="presentation">
+      <aside class="introduction">
+        <p class="eyebrow">The intelligence between your apps.</p>
+        <h1>See how<br />LAYER feels.</h1>
+        <p class="introduction-text">
+          Explore the capture, review and planning screens. Start with a shared
+          message, then choose its next step.
+        </p>
+        <button class="presentation-button" data-action="example" type="button">
+          Review the Milan plan
+          <span class="external-arrow" aria-hidden="true"></span>
+        </button>
+        <button class="text-button" data-action="capture" type="button">
+          Try capturing your own text <span aria-hidden="true">＋</span>
+        </button>
+        <div class="preview-explanation">
+          <span class="small-rule"></span>
+          <p>Use the four tabs to explore the iPhone interface.</p>
+          <p>
+            This design preview uses sample data and simulated Calendar actions.
+            Anything you type stays in this browser tab.
+          </p>
+        </div>
+      </aside>
+      <section class="device-area" aria-label="Interactive iPhone app preview">
+        <div class="device">
+          <div class="status-bar" aria-hidden="true">
+            <span>9:41</span><span class="island"></span>
+            <span class="device-status"
+              ><span class="signal">▂▄▆</span><span class="battery"></span
+            ></span>
+          </div>
+          <div id="app-screen" class="app-screen" aria-live="off"></div>
+          <nav class="tab-bar" aria-label="App navigation">
+            <button type="button" data-tab="today" aria-current="page">
+              <span class="nav-symbol" aria-hidden="true">◐</span
+              ><span>Today</span>
+            </button>
+            <button type="button" data-tab="inbox">
+              <span class="nav-symbol inbox-symbol" aria-hidden="true">▱</span
+              ><span>Inbox</span>
+            </button>
+            <button type="button" data-tab="spaces">
+              <span class="nav-symbol" aria-hidden="true">▦</span
+              ><span>Spaces</span>
+            </button>
+            <button type="button" data-tab="connect">
+              <span class="nav-symbol" aria-hidden="true">⌘</span
+              ><span>Connect</span>
+            </button>
+          </nav>
+          <div class="home-indicator" aria-hidden="true"><span></span></div>
+        </div>
+        <p class="device-caption">Design preview · Sample data</p>
+      </section>
+    </main>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div id="modal-content"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
