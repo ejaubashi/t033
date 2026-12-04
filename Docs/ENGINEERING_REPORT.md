@@ -36,7 +36,7 @@ Capture is explicit. Original provenance and uncertainty are preserved. Inferenc
 
 ## Remaining work
 
-The next milestone is a macOS build and signed iPhone acceptance pass, including real text/URL sharing, Calendar permission variants, restart/interruption recovery, accessibility and launch/capture profiling. Verify the current Apple references after network access is applied. Complete native acceptance before expanding the intelligence provider and evaluation corpus. [Roadmap](ROADMAP.md)
+The next acceptance milestone is a signed iPhone runtime pass, including real text/URL sharing, Calendar permission variants, restart/interruption recovery, accessibility and launch/capture profiling. Verify the current Apple web references after network access is applied. Complete native acceptance before production distribution. [Roadmap](ROADMAP.md)
 
 ## Environment configuration
 

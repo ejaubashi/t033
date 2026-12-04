@@ -60,4 +60,4 @@ The interpreter uses a small literal vocabulary and two labelled development fix
 
 Current Apple documentation requests were blocked by the Cloud network policy. Required domain additions were saved to the environment draft. Documentation/API verification remains pending until that access is applied or an Apple machine is available.
 
-Device performance measurements, native compilation, real Calendar writes, accessibility audit, legal assessment and App Store review remain outstanding. Cloud snapshot publication and validation in a new task also remain outstanding.
+Device performance measurements, real Calendar writes, accessibility audit, legal assessment and App Store review remain outstanding. Cloud snapshot publication and validation in a new task also remain outstanding.
