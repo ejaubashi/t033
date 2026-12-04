@@ -4,7 +4,9 @@
 
 The Swift package passes 38 tests on Linux. The added coverage exercises captured-context projection, repeated corrections before event review, preservation of edited event fields, stale-approval rejection, date clarification, compatible decoding of earlier actions, immutable completed receipts, protected indeterminate execution, updates during execution, transactional rollback, custom-link/message preservation and multi-space membership.
 
-The native project structure check and iOS-target source syntax parsing pass. The Validate native iOS workflow runs core tests and the simulator build on GitHub's supported macOS 15 image. Native compilation is pending runner availability at the time of this update. Device permission, signing and Share Sheet behavior remain subject to their corresponding acceptance checks.
+The native project structure check and iOS-target source syntax parsing pass. The Validate native iOS workflow succeeds on GitHub's standard macOS 15 Intel runner. Its core-test step and unsigned iOS Simulator build both pass, compiling the SwiftUI app and Share Extension against the installed Apple SDK. The test launcher was corrected for macOS Bash's handling of empty arrays with nounset enabled. [Native validation run](https://github.com/ejaubashi/t033/actions/runs/47415460841)
+
+Device permission, signing, protected App Group access, actual Share Sheet behavior, accessibility and performance remain subject to runtime acceptance checks. The browser preview uses simulated integrations.
 
 The browser regression checks pass for corrected context in new drafts, preservation of custom event fields, explicit replacement, clearing dates after source-date changes, completed-event history, back-navigation through a Space and stale-form rejection. The existing navigation, capture, input escaping, permission simulation, appearance and responsive-layout checks also pass.
 

@@ -14,7 +14,7 @@ The base target is iOS 17, which supplies the write-only EventKit permission flo
 
 Permission prompts follow an explicit Connect control or approved event action. Denial and restriction preserve the capture and expose an error. Permission changes are managed through iOS Settings. No calendar read access is requested by this version. The device's existing broader grant, if present, is accepted for event creation. [Apple EventKit authorization](https://developer.apple.com/documentation/eventkit/ekeventstore/requestwriteonlyaccesstoevents()) · [Usage description](https://developer.apple.com/documentation/bundleresources/information-property-list/nscalendarswriteonlyaccessusagedescription)
 
-The Cloud policy blocked retrieval of the current Apple reference during implementation. SDK type checking, API/documentation confirmation and real write-only-calendar behavior remain part of the first macOS/device validation. The adapter is isolated behind CalendarEventExecutor to permit that verification without changing domain policy.
+The Cloud policy blocked retrieval of the current Apple web reference during implementation. The app and extension now compile against the official Xcode SDK in GitHub's macOS build. Real write-only-calendar behavior and signed App Group access remain part of runtime/device validation. The adapter is isolated behind CalendarEventExecutor to permit that verification without changing domain policy.
 
 ## Explicit external navigation
 
