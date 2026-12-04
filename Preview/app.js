@@ -156,7 +156,7 @@ function applyCaptureReview(item, changes) {
 function spacePlan(item) {
   const status =
     item.calendarState === "completed"
-      ? "Completed · demo"
+      ? "Calendar action completed · demo"
       : item.draft && item.reviewedRevision === item.revision
         ? "Awaiting your approval"
         : "Review needed";
