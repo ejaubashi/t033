@@ -6,9 +6,9 @@ import Testing
 
 @testable import LayerPersistence
 
-private let referenceDate = Date(timeIntervalSince1970: 1_796_385_600)
+let referenceDate = Date(timeIntervalSince1970: 1_796_385_600)
 
-private struct TestStore {
+struct TestStore {
   let directory: URL
   let url: URL
   let repository: SQLiteLayerRepository
@@ -23,21 +23,21 @@ private struct TestStore {
   func cleanup() { try? FileManager.default.removeItem(at: directory) }
 }
 
-private func capture(_ text: String = DevelopmentFixtures.milanMessage, kind: ContentKind = .text)
+func capture(_ text: String = DevelopmentFixtures.milanMessage, kind: ContentKind = .text)
   throws -> CapturedItem
 {
   try CapturedItem(
     content: text, kind: kind, source: ContentSource(origin: .manual), now: referenceDate)
 }
 
-private func reviewedDraft() -> CalendarDraft {
+func reviewedDraft() -> CalendarDraft {
   CalendarDraft(
     title: "Dinner with friends", location: "Milan",
     start: referenceDate.addingTimeInterval(86_400), end: referenceDate.addingTimeInterval(93_600),
     timeZoneIdentifier: "Europe/Rome", dateConfirmed: true)
 }
 
-private func preparedAction(in repository: SQLiteLayerRepository) async throws -> (
+func preparedAction(in repository: SQLiteLayerRepository) async throws -> (
   CapturedItem, ActionProposal
 ) {
   let item = try capture()
@@ -369,6 +369,11 @@ func unsafeURLsAreRejected(value: String) {
   }
   var actions = result.actions
   actions[0].state = .awaitingApproval
+  #expect(throws: LayerError.invalidInterpretation) {
+    try Interpretation(content: result.content, actions: actions)
+  }
+  actions[0].state = .proposed
+  actions[0].lastReviewedRevision = 0
   #expect(throws: LayerError.invalidInterpretation) {
     try Interpretation(content: result.content, actions: actions)
   }

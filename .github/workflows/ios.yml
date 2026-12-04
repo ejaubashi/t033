@@ -1,0 +1,65 @@
+name: Validate native iOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Apps/**
+      - Packages/**
+      - Config/**
+      - Layer.xcodeproj/**
+      - Scripts/**
+      - .github/workflows/ios.yml
+  pull_request:
+    paths:
+      - Apps/**
+      - Packages/**
+      - Config/**
+      - Layer.xcodeproj/**
+      - Scripts/**
+      - .github/workflows/ios.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show Apple toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+      - name: Test core behavior
+        run: ./Scripts/test.sh 2>&1 | tee "$RUNNER_TEMP/layer-tests.log"
+      - name: Check native project structure
+        run: python3 Scripts/check_project.py
+      - name: Build iOS app and Share Extension
+        run: ./Scripts/build_ios.sh 2>&1 | tee "$RUNNER_TEMP/layer-ios-build.log"
+      - name: Report compiler diagnostics
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          for path in Path(os.environ["RUNNER_TEMP"]).glob("layer-*.log"):
+              lines = path.read_text(errors="replace").splitlines()
+              errors = [index for index, line in enumerate(lines) if "error:" in line or "failed" in line.lower()]
+              for index in errors[:20]:
+                  context = "\n".join(lines[max(0, index - 1):index + 7])
+                  escaped = context.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::error::{escaped}")
+          PY

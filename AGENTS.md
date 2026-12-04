@@ -24,3 +24,7 @@ Run Scripts/test.sh and python3 Scripts/check_project.py. These checks cover por
 Add regression tests for changed domain or persistence invariants. Test doubles validate orchestration. Device results validate the EventKit adapter. Keep those claims precise in Docs/VALIDATION.md.
 
 Document consequential decisions in Docs/Decisions and update the scope and validation record with the implementation. Keep future proposals distinct from delivered behavior.
+
+## Milestone delivery
+
+Implement each milestone in the Swift project and mirror its visible behavior in the browser preview. Publish and verify the updated preview after completing the milestone, then share https://ejaubashi.github.io/t033/ for user review. The user reviews progress in a browser and has limited local disk space. Keep the preview accessible directly from its hosted URL. Identify its sample data and simulated integrations explicitly.

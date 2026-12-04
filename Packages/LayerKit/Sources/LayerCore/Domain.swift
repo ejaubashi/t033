@@ -222,6 +222,7 @@ public struct ActionProposal: Codable, Equatable, Identifiable, Sendable {
   public var payload: ActionPayload
   public var state: ActionState
   public var revision: Int
+  public var lastReviewedRevision: Int?
 
   public init(capturedItemID: UUID, title: String, payload: ActionPayload, now: Date = Date()) {
     metadata = RecordMetadata(now: now)
@@ -230,6 +231,7 @@ public struct ActionProposal: Codable, Equatable, Identifiable, Sendable {
     self.payload = payload
     state = .proposed
     revision = 0
+    lastReviewedRevision = nil
   }
 }
 

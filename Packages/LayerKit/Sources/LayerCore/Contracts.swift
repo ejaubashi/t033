@@ -71,6 +71,7 @@ public struct Interpretation: Sendable {
       }), Set(content.entities.map(\.id)).count == content.entities.count,
       actions.allSatisfy({
         $0.capturedItemID == content.capturedItemID && $0.state == .proposed && $0.revision == 0
+          && $0.lastReviewedRevision == nil
       })
     else {
       throw LayerError.invalidInterpretation

@@ -31,6 +31,9 @@ struct CalendarReviewView: View {
   private var currentExecution: ActionExecution? {
     model.records.flatMap(\.executions).first { $0.actionID == action.id }
   }
+  private var sourceContext: PlanContext? {
+    model.records.first { $0.id == action.capturedItemID }?.processed.map { PlanContext($0) }
+  }
   private var isLocked: Bool {
     currentExecution?.status == .indeterminate || currentExecution?.status == .executing
   }
@@ -46,6 +49,28 @@ struct CalendarReviewView: View {
               .font(.subheadline).foregroundStyle(LayerTheme.secondary)
           }
         } else {
+          if let context = sourceContext {
+            Section("Captured context") {
+              Text(context.title).font(.headline)
+              if !context.place.isEmpty { LabeledContent("Place", value: context.place) }
+              if let groupSize = context.groupSize {
+                LabeledContent("Group size", value: groupSize)
+              }
+              if let expression = context.dateExpression {
+                LabeledContent("Date expression", value: expression)
+              }
+              Button("Use captured details") {
+                draft.title = context.title
+                draft.location = context.place
+                draft.notes = context.calendarNotes
+                draft.dateConfirmed = false
+                reviewedDraft = nil
+              }
+              LayerNotice(
+                "Review the captured context alongside your event. Your edited event fields are kept until you choose to replace them."
+              )
+            }
+          }
           Section("Event details") {
             TextField("Title", text: $draft.title)
             TextField("Location", text: $draft.location)

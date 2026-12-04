@@ -156,6 +156,7 @@ public actor SQLiteLayerRepository: LayerRepository {
       guard var record = try record(id: id), var processed = record.processed else {
         throw LayerError.notFound
       }
+      let previousContext = PlanContext(processed)
       guard Set(entities.map(\.id)) == Set(processed.entities.map(\.id)),
         entities.allSatisfy({
           !$0.value.isEmpty && $0.value.count <= 500 && $0.provenance.capturedItemID == id
@@ -185,6 +186,18 @@ public actor SQLiteLayerRepository: LayerRepository {
         "UPDATE processed SET data = ? WHERE capture_id = ?",
         [.text(try encode(processed)), .text(id.uuidString)])
       try replaceEntities(processed.entities, captureID: id)
+      let currentContext = PlanContext(processed)
+      for var action in record.actions {
+        if let execution = record.executions.first(where: { $0.actionID == action.id }),
+          !execution.retryAllowed
+        {
+          continue
+        }
+        if action.refreshSourceContext(from: previousContext, to: currentContext) {
+          try saveAction(action)
+          try audit("action.contextUpdated", subjectID: action.id, captureID: id)
+        }
+      }
       try audit("interpretation.reviewed", subjectID: id, captureID: id)
     }
   }
@@ -206,6 +219,7 @@ public actor SQLiteLayerRepository: LayerRepository {
       try saveAction(action)
       action.state = .awaitingApproval
       action.revision += 1
+      action.lastReviewedRevision = action.revision
       action.metadata.modifiedAt = Date()
       try saveAction(action)
       try audit("action.validated", subjectID: id, captureID: action.capturedItemID)

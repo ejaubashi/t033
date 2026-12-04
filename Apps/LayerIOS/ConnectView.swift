@@ -126,6 +126,7 @@ struct AuditHistoryView: View {
     case "processing.failed": "Interpretation failed"
     case "interpretation.reviewed": "Information reviewed"
     case "action.validated": "Event details validated"
+    case "action.contextUpdated": "Action context updated for review"
     case "action.approved": "Calendar action approved"
     case "action.completed": "Event added to Calendar"
     case "action.failed": "Calendar action needs attention"

@@ -87,33 +87,32 @@ public struct DeterministicIntelligence: IntelligenceService {
     }
     var clarification = ["The intention is inferred. Confirm it during review."]
     var actions: [ActionProposal] = []
+    let context = PlanContext(
+      title: summary, place: place ?? "",
+      groupSize: groupSize.map(String.init), dateExpression: datePhrase)
     if isMeal || place != nil {
       clarification.append(
         datePhrase.map { "Choose an exact date and time for “\($0)”." }
           ?? "Choose the date, time and time zone before creating an event.")
-      let draft = CalendarDraft(title: isMeal ? "Meal plan" : "Visit", location: place ?? "")
+      let draft = context.calendarDraft()
       actions.append(
         ActionProposal(
           capturedItemID: item.id, title: "Create calendar event",
           payload: .calendar(draft), now: now))
     }
-    if isMeal, let place {
-      var components = URLComponents(string: "https://www.google.com/maps/search/")!
-      components.queryItems = [
-        URLQueryItem(name: "api", value: "1"),
-        URLQueryItem(name: "query", value: "restaurants in \(place)"),
-      ]
-      if let url = components.url {
+    if isMeal {
+      if let url = context.restaurantSearchURL {
         actions.append(
           ActionProposal(
             capturedItemID: item.id, title: "Find restaurants",
             payload: .openURL(url), now: now))
       }
-      actions.append(
-        ActionProposal(
-          capturedItemID: item.id, title: "Draft a reply",
-          payload: .draftMessage(
-            "Shall we confirm the date and time, then choose a restaurant in \(place)?"), now: now))
+      if let reply = context.replyDraft {
+        actions.append(
+          ActionProposal(
+            capturedItemID: item.id, title: "Draft a reply",
+            payload: .draftMessage(reply), now: now))
+      }
     }
     let processed = ProcessedContent(
       item: item, processorVersion: version, summary: summary,

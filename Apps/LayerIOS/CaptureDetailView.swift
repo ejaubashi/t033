@@ -62,6 +62,16 @@ struct CaptureDetailView: View {
               }
             }
           }
+          let spaces = model.spaces.filter {
+            model.memberships[$0.id]?.contains(captureID) ?? false
+          }
+          if !spaces.isEmpty {
+            Section("Spaces") {
+              ForEach(spaces) { space in
+                NavigationLink(space.name) { WorkspaceDetailView(model: model, space: space) }
+              }
+            }
+          }
           Section {
             Button("Save to a space", systemImage: "square.grid.2x2") { assignPresented = true }
             Button("Delete capture", role: .destructive) { deletePresented = true }
