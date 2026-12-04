@@ -17,13 +17,15 @@ export CLANG_MODULE_CACHE_PATH="$cache_dir/clang"
 export SWIFTPM_MODULECACHE_OVERRIDE="$cache_dir/clang"
 export XDG_CACHE_HOME="$cache_dir"
 
-extra_flags=()
+test_arguments=(
+    test --package-path "$repo_root/Packages/LayerKit" --jobs "${LAYER_BUILD_JOBS:-4}"
+    --cache-path "$cache_dir/swiftpm" --config-path "$cache_dir/configuration"
+    --security-path "$cache_dir/security"
+)
 if [[ $(uname -s) == Linux && -f "$toolchains_dir/sysroot/usr/include/sqlite3.h" ]]; then
     export PKG_CONFIG_PATH="$toolchains_dir/sysroot/usr/lib/x86_64-linux-gnu/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
     export PKG_CONFIG_SYSROOT_DIR="$toolchains_dir/sysroot"
-    extra_flags=(-Xcc "-I$toolchains_dir/sysroot/usr/include" -Xlinker "-L$toolchains_dir/sysroot/usr/lib/x86_64-linux-gnu")
+    test_arguments+=(-Xcc "-I$toolchains_dir/sysroot/usr/include" -Xlinker "-L$toolchains_dir/sysroot/usr/lib/x86_64-linux-gnu")
 fi
 
-swift test --package-path "$repo_root/Packages/LayerKit" --jobs "${LAYER_BUILD_JOBS:-4}" \
-    --cache-path "$cache_dir/swiftpm" --config-path "$cache_dir/configuration" \
-    --security-path "$cache_dir/security" "${extra_flags[@]}" "$@"
+swift "${test_arguments[@]}" "$@"

@@ -58,6 +58,8 @@ jobs:
           for path in Path(os.environ["RUNNER_TEMP"]).glob("layer-*.log"):
               lines = path.read_text(errors="replace").splitlines()
               errors = [index for index, line in enumerate(lines) if "error:" in line or "failed" in line.lower()]
+              if not errors and lines:
+                  errors = [max(0, len(lines) - 7)]
               for index in errors[:20]:
                   context = "\n".join(lines[max(0, index - 1):index + 7])
                   escaped = context.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
